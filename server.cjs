@@ -351,13 +351,11 @@ function createServer() {
     if (req.url === '/api/agent') {
       if (req.method !== 'POST') { setAllowedMethods(req, res); return sendJson(res, 405, { code: 'METHOD_NOT_ALLOWED', message: 'Usa POST para consultar al agente.' }); }
       if (req.headers['content-type']?.split(';')[0] !== 'application/json') return sendJson(res, 415, { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Content-Type debe ser application/json.' });
-      if (rateLimited(req.socket.remoteAddress || 'local')) return sendJson(res, 429, { code: 'RATE_LIMITED', message: 'Demasiadas solicitudes. Espera un momento antes de reintentar.' });
+      if (rateLimited(req.socket?.remoteAddress || 'local')) return sendJson(res, 429, { code: 'RATE_LIMITED', message: 'Demasiadas solicitudes. Espera un momento antes de reintentar.' });
       let size = 0;
       let tooLarge = false;
       const chunks = [];
-      req.on('data', chunk => { size += chunk.length; if (size > REQUEST_LIMIT) tooLarge = true; else chunks.push(chunk); });
-      req.on('aborted', () => {});
-      req.on('end', async () => {
+      const handleBody = async () => {
         if (tooLarge || size > REQUEST_LIMIT) return sendJson(res, 413, { code: 'PAYLOAD_TOO_LARGE', message: 'La petición excede el tamaño permitido.' });
         let payload;
         try { payload = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return sendJson(res, 400, { code: 'INVALID_JSON', message: 'El cuerpo contiene JSON inválido.' }); }
@@ -383,7 +381,23 @@ function createServer() {
           if (error.code === 'OPENAI_TIMEOUT') return sendJson(res, 504, { code: 'OPENAI_TIMEOUT', message: 'El servicio de IA tardó demasiado en responder.' });
           return sendJson(res, 502, { code: 'AGENT_UNAVAILABLE', message: 'El servicio de IA no está disponible en este momento.' });
         }
-      });
+      };
+      if (IS_VERCEL) {
+        try {
+          const body = req.body;
+          if (body !== undefined) {
+            const buffer = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+            size = buffer.length;
+            tooLarge = size > REQUEST_LIMIT;
+            if (!tooLarge) chunks.push(buffer);
+            void handleBody();
+            return;
+          }
+        } catch { return sendJson(res, 400, { code: 'INVALID_JSON', message: 'El cuerpo contiene JSON inválido.' }); }
+      }
+      req.on('data', chunk => { const b = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk); size += b.length; if (size > REQUEST_LIMIT) tooLarge = true; else chunks.push(b); });
+      req.on('aborted', () => {});
+      req.on('end', handleBody);
       return;
     }
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res);

@@ -12,6 +12,6 @@
     "check": "npm run build && node --check server.cjs && node --check tests/server.test.cjs && node --check tests/agent.test.cjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   }
 }

@@ -125,7 +125,7 @@ test('missing API key is explicitly reported', async () => {
 });
 
 test('Vercel handler exports an HTTP-compatible function', () => {
-  const handler = require('../api/index.cjs');
+  const handler = require('../api/agent.js');
   assert.equal(typeof handler, 'function');
 });
 
