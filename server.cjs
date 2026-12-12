@@ -24,7 +24,8 @@ const HOST = process.env.HOST || '127.0.0.1';
 const OPENAI_MODEL = process.env.OPENAI_MODEL || '';
 const OPENCLAW_API_URL = process.env.OPENCLAW_API_URL || '';
 const OPENCLAW_API_KEY = process.env.OPENCLAW_API_KEY || '';
-const OPENCLAW_LOCAL = process.env.OPENCLAW_LOCAL === '1';
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const OPENCLAW_LOCAL = !IS_VERCEL && process.env.OPENCLAW_LOCAL === '1';
 const OPENCLAW_AGENT_ID = process.env.OPENCLAW_AGENT_ID || 'recu';
 const OPENCLAW_CLI_PATH = process.env.OPENCLAW_CLI_PATH || 'openclaw';
 const OPENCLAW_TIMEOUT_MS = Math.max(1000, Math.min(60000, Number(process.env.OPENCLAW_TIMEOUT_MS || 25000)));
@@ -345,7 +346,7 @@ function createServer() {
       return sendJson(res, 405, { code: 'METHOD_NOT_ALLOWED', message: 'Método HTTP no permitido.' });
     }
     if (req.url === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
-      return sendJson(res, 200, { status: 'ok', runtime: process.env.K_SERVICE ? 'cloud-run' : 'local', openclawConfigured: Boolean((OPENCLAW_API_URL && OPENCLAW_API_KEY) || OPENCLAW_LOCAL), openaiConfigured: Boolean(process.env.OPENAI_API_KEY && OPENAI_MODEL), modelConfigured: Boolean(OPENAI_MODEL) });
+      return sendJson(res, 200, { status: 'ok', runtime: IS_VERCEL ? 'vercel' : process.env.K_SERVICE ? 'cloud-run' : 'local', openclawConfigured: Boolean((OPENCLAW_API_URL && OPENCLAW_API_KEY) || OPENCLAW_LOCAL), openaiConfigured: Boolean(process.env.OPENAI_API_KEY && OPENAI_MODEL), modelConfigured: Boolean(OPENAI_MODEL) });
     }
     if (req.url === '/api/agent') {
       if (req.method !== 'POST') { setAllowedMethods(req, res); return sendJson(res, 405, { code: 'METHOD_NOT_ALLOWED', message: 'Usa POST para consultar al agente.' }); }
