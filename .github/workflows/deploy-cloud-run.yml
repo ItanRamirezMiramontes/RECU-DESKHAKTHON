@@ -28,6 +28,21 @@ jobs:
       SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'recu' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Google Cloud configuration
+        env:
+          GCP_PROJECT_ID_VALUE: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER_VALUE: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT_VALUE: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+        run: |
+          missing=""
+          [[ -n "$GCP_PROJECT_ID_VALUE" ]] || missing="$missing GCP_PROJECT_ID"
+          [[ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER_VALUE" ]] || missing="$missing GCP_WORKLOAD_IDENTITY_PROVIDER"
+          [[ -n "$GCP_SERVICE_ACCOUNT_VALUE" ]] || missing="$missing GCP_SERVICE_ACCOUNT"
+          if [[ -n "$missing" ]]; then
+            echo "Missing GitHub Actions configuration:$missing"
+            echo "Configure the three secrets under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}

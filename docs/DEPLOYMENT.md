@@ -16,9 +16,17 @@ En `Settings > Secrets and variables > Actions`:
 
 **Secrets**
 
-- `GCP_PROJECT_ID`
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_SERVICE_ACCOUNT`
+Los tres son obligatorios para el workflow actual:
+
+- `GCP_PROJECT_ID`: ID textual del proyecto, por ejemplo `mi-proyecto-123456`.
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: URL de Workload Identity Federation, con formato `projects/NUMERO_PROYECTO/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`.
+- `GCP_SERVICE_ACCOUNT`: correo de la cuenta de servicio, por ejemplo `recu-deploy@mi-proyecto-123456.iam.gserviceaccount.com`.
+
+Debes agregarlos en GitHub desde:
+
+`Settings > Secrets and variables > Actions > New repository secret`
+
+El workflow debe recibir exactamente esos tres valores. No uses el campo "Variables" para esta autenticación. Si faltan, GitHub debe detenerse con una lista clara de los secrets ausentes.
 
 **Variables**
 
