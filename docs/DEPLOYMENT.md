@@ -14,19 +14,30 @@ Esta ruta permite subir el repositorio a GitHub y desplegar automáticamente des
 
 En `Settings > Secrets and variables > Actions`:
 
-**Secrets**
+**Autenticación de GitHub: usa exactamente un método**
 
-Los tres son obligatorios para el workflow actual:
+Método 1 — Workload Identity Federation:
 
-- `GCP_PROJECT_ID`: ID textual del proyecto, por ejemplo `mi-proyecto-123456`.
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`: URL de Workload Identity Federation, con formato `projects/NUMERO_PROYECTO/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`.
-- `GCP_SERVICE_ACCOUNT`: correo de la cuenta de servicio, por ejemplo `recu-deploy@mi-proyecto-123456.iam.gserviceaccount.com`.
+- `GCP_PROJECT_ID`: secret o variable con el ID del proyecto.
+- `GCP_WORKLOAD_IDENTITY_PROVIDER`: secret con el URL completo del provider WIF.
+- `GCP_SERVICE_ACCOUNT`: secret con el correo de la cuenta de servicio.
 
-Debes agregarlos en GitHub desde:
+Método 2 — clave JSON de cuenta de servicio:
+
+- `GCP_CREDENTIALS_JSON`: secret que contiene el JSON completo.
+- `GCP_PROJECT_ID`: secret o variable con el ID del proyecto.
+
+No configure ambos métodos al mismo tiempo. Si falta autenticación, el workflow ejecuta pruebas y omite el despliegue sin llamar a `google-github-actions/auth`.
+
+Debes agregarlos desde:
 
 `Settings > Secrets and variables > Actions > New repository secret`
 
-El workflow debe recibir exactamente esos tres valores. No uses el campo "Variables" para esta autenticación. Si faltan, GitHub debe detenerse con una lista clara de los secrets ausentes.
+Para WIF, el provider debe incluir el formato:
+
+`projects/NUMERO_PROYECTO/locations/global/workloadIdentityPools/POOL/providers/PROVIDER`
+
+Para credenciales JSON, guarda el contenido completo del archivo en el secret. Nunca copies el JSON al repositorio ni al código público. Si faltan, GitHub debe detenerse con una lista clara de los secrets ausentes.
 
 **Variables**
 

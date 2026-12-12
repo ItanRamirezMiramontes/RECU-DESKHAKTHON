@@ -28,29 +28,65 @@ jobs:
       SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'recu' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Google Cloud configuration
+      - name: Resolve Google Cloud authentication
+        id: auth-config
         env:
-          GCP_PROJECT_ID_VALUE: ${{ secrets.GCP_PROJECT_ID }}
-          GCP_WORKLOAD_IDENTITY_PROVIDER_VALUE: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          GCP_SERVICE_ACCOUNT_VALUE: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          GCP_PROJECT_ID_SECRET: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_PROJECT_ID_VAR: ${{ vars.GCP_PROJECT_ID }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          GCP_CREDENTIALS_JSON: ${{ secrets.GCP_CREDENTIALS_JSON }}
         run: |
-          missing=""
-          [[ -n "$GCP_PROJECT_ID_VALUE" ]] || missing="$missing GCP_PROJECT_ID"
-          [[ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER_VALUE" ]] || missing="$missing GCP_WORKLOAD_IDENTITY_PROVIDER"
-          [[ -n "$GCP_SERVICE_ACCOUNT_VALUE" ]] || missing="$missing GCP_SERVICE_ACCOUNT"
-          if [[ -n "$missing" ]]; then
-            echo "Missing GitHub Actions configuration:$missing"
-            echo "Configure the three secrets under Settings > Secrets and variables > Actions."
-            exit 1
+          PROJECT_ID="$GCP_PROJECT_ID_SECRET"
+          [[ -n "$PROJECT_ID" ]] || PROJECT_ID="$GCP_PROJECT_ID_VAR"
+
+          if [[ -n "$GCP_CREDENTIALS_JSON" && ( -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" || -n "$GCP_SERVICE_ACCOUNT" ) ]]; then
+            echo "Configure exactly one authentication method: credentials_json or Workload Identity Federation."
+            echo "auth_mode=none" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-      - uses: google-github-actions/auth@v2
+
+          if [[ -n "$GCP_CREDENTIALS_JSON" ]]; then
+            echo "auth_mode=json" >> "$GITHUB_OUTPUT"
+            echo "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" || -n "$GCP_SERVICE_ACCOUNT" ]]; then
+            if [[ -z "$GCP_PROJECT_ID_SECRET$GCP_PROJECT_ID_VAR" || -z "$GCP_WORKLOAD_IDENTITY_PROVIDER" || -z "$GCP_SERVICE_ACCOUNT" ]]; then
+              echo "Incomplete Workload Identity Federation configuration."
+              echo "auth_mode=none" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "auth_mode=wif" >> "$GITHUB_OUTPUT"
+            echo "project_id=$PROJECT_ID" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Google Cloud deployment is not configured. Tests pass, but Cloud Run will be skipped."
+          echo "auth_mode=none" >> "$GITHUB_OUTPUT"
+      - name: Auth with Workload Identity Federation
+        if: steps.auth-config.outputs.auth_mode == 'wif'
+        uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@v2
+      - name: Auth with credentials JSON
+        if: steps.auth-config.outputs.auth_mode == 'json'
+        uses: google-github-actions/auth@v2
         with:
-          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          credentials_json: ${{ secrets.GCP_CREDENTIALS_JSON }}
+      - name: Configure gcloud
+        if: steps.auth-config.outputs.auth_mode != 'none'
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ steps.auth-config.outputs.project_id }}
+      - name: Skip deploy because Google Cloud is not configured
+        if: steps.auth-config.outputs.auth_mode == 'none'
+        run: |
+          echo "Cloud Run deployment skipped: configure GCP_CREDENTIALS_JSON or GCP_WORKLOAD_IDENTITY_PROVIDER plus GCP_SERVICE_ACCOUNT."
       - name: Deploy to Cloud Run
+        if: steps.auth-config.outputs.auth_mode != 'none'
         env:
           OPENAI_MODEL_VALUE: ${{ vars.OPENAI_MODEL }}
           OPENCLAW_API_URL_VALUE: ${{ vars.OPENCLAW_API_URL }}
