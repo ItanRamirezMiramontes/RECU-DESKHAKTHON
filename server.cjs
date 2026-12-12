@@ -345,7 +345,7 @@ function createServer() {
       return sendJson(res, 405, { code: 'METHOD_NOT_ALLOWED', message: 'Método HTTP no permitido.' });
     }
     if (req.url === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
-      return sendJson(res, 200, { status: 'ok', openclawConfigured: Boolean((OPENCLAW_API_URL && OPENCLAW_API_KEY) || OPENCLAW_LOCAL), openaiConfigured: Boolean(process.env.OPENAI_API_KEY && OPENAI_MODEL), modelConfigured: Boolean(OPENAI_MODEL) });
+      return sendJson(res, 200, { status: 'ok', runtime: process.env.K_SERVICE ? 'cloud-run' : 'local', openclawConfigured: Boolean((OPENCLAW_API_URL && OPENCLAW_API_KEY) || OPENCLAW_LOCAL), openaiConfigured: Boolean(process.env.OPENAI_API_KEY && OPENAI_MODEL), modelConfigured: Boolean(OPENAI_MODEL) });
     }
     if (req.url === '/api/agent') {
       if (req.method !== 'POST') { setAllowedMethods(req, res); return sendJson(res, 405, { code: 'METHOD_NOT_ALLOWED', message: 'Usa POST para consultar al agente.' }); }

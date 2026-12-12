@@ -35,4 +35,23 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
         with:
           project_id: ${{ secrets.GCP_PROJECT_ID }}
-      - run: gcloud run deploy "$SERVICE" --source . --region "$REGION" --platform managed --allow-unauthenticated --port 8080 --set-env-vars "OPENAI_MODEL=${{ vars.OPENAI_MODEL }},OPENCLAW_API_URL=${{ vars.OPENCLAW_API_URL }}" --update-secrets "OPENAI_API_KEY=${{ vars.OPENAI_API_KEY_SECRET }}:latest,OPENCLAW_API_KEY=${{ vars.OPENCLAW_API_KEY_SECRET }}:latest"
+      - name: Deploy to Cloud Run
+        env:
+          OPENAI_MODEL_VALUE: ${{ vars.OPENAI_MODEL }}
+          OPENCLAW_API_URL_VALUE: ${{ vars.OPENCLAW_API_URL }}
+          OPENAI_API_KEY_SECRET_VALUE: ${{ vars.OPENAI_API_KEY_SECRET }}
+          OPENCLAW_API_KEY_SECRET_VALUE: ${{ vars.OPENCLAW_API_KEY_SECRET }}
+        run: |
+          ENV_ARGS="NODE_ENV=production,HOST=0.0.0.0"
+          if [[ -n "$OPENAI_MODEL_VALUE" ]]; then ENV_ARGS="$ENV_ARGS,OPENAI_MODEL=$OPENAI_MODEL_VALUE"; fi
+          if [[ -n "$OPENCLAW_API_URL_VALUE" ]]; then ENV_ARGS="$ENV_ARGS,OPENCLAW_API_URL=$OPENCLAW_API_URL_VALUE"; fi
+
+          DEPLOY_ARGS=(--source . --region "$REGION" --platform managed --allow-unauthenticated --port 8080 --set-env-vars "$ENV_ARGS")
+          SECRET_ARGS=""
+          if [[ -n "$OPENAI_API_KEY_SECRET_VALUE" ]]; then SECRET_ARGS="OPENAI_API_KEY=$OPENAI_API_KEY_SECRET_VALUE:latest"; fi
+          if [[ -n "$OPENCLAW_API_KEY_SECRET_VALUE" ]]; then
+            if [[ -n "$SECRET_ARGS" ]]; then SECRET_ARGS="$SECRET_ARGS,OPENCLAW_API_KEY=$OPENCLAW_API_KEY_SECRET_VALUE:latest"; else SECRET_ARGS="OPENCLAW_API_KEY=$OPENCLAW_API_KEY_SECRET_VALUE:latest"; fi
+          fi
+          if [[ -n "$SECRET_ARGS" ]]; then DEPLOY_ARGS+=(--update-secrets "$SECRET_ARGS"); fi
+
+          gcloud run deploy "$SERVICE" "${DEPLOY_ARGS[@]}"
