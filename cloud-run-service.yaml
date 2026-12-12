@@ -1,0 +1,25 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: recu
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+    spec:
+      containers:
+        - image: REGION-docker.pkg.dev/PROJECT_ID/recu/recu:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          env:
+            - name: HOST
+              value: 0.0.0.0
+            - name: OPENAI_MODEL
+              value: gpt-4o-mini
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi

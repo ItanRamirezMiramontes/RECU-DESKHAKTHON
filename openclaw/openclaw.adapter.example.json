@@ -1,0 +1,24 @@
+{
+  "name": "recu-agent",
+  "description": "Adaptador financiero educativo de RECU. Interpreta texto, propone movimientos y explica simulaciones sin registrar ni pagar.",
+  "transport": {
+    "method": "POST",
+    "path": "/api/agent"
+  },
+  "allowedIntents": ["classify", "advice", "review", "credit"],
+  "providerEnvironment": [
+    "OPENCLAW_API_URL",
+    "OPENCLAW_API_KEY"
+  ],
+  "privacy": {
+    "sendPersonalName": false,
+    "sendOtherFinancialSpace": false,
+    "sendCompleteHistory": false,
+    "requireHumanConfirmation": true
+  },
+  "limits": {
+    "messageMaxCharacters": 2000,
+    "requestMaxBytes": 30720,
+    "timeoutMilliseconds": 25000
+  }
+}

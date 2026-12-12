@@ -1,0 +1,11 @@
+node_modules
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+tests
+docs
+RECU_Guia_v1.1.md
+RECU_Movil_v1.1.html

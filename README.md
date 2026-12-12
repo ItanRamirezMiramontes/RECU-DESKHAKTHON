@@ -2,145 +2,116 @@
 
 **Cuida lo que trabajas, día a día.**
 
-RECU es una aplicación financiera móvil creada con HTML5, CSS3 y JavaScript nativo. El servidor usa Node.js con módulos estándar. No utiliza React, Angular, TypeScript ni dependencias externas para ejecutarse.
+## Qué es RECU
 
-## Estructura importante
+RECU es una aplicación móvil financiera creada para ayudar a personas y pequeños negocios a comprender y organizar su economía cotidiana.
 
-- `RECU_Movil_v1.1.html`: fuente principal editada por desarrolladores.
-- `public/index.html`: copia desplegable generada por `npm run build`.
-- `public/manifest.webmanifest`, `public/icon.svg`, `public/sw.js`: recursos web/PWA.
-- `server.cjs`: servidor local y API REST.
-- `tests/`: pruebas nativas de Node.js.
-- `Dockerfile`: imagen para Google Cloud Run.
-- `.github/workflows/deploy-cloud-run.yml`: despliegue automático desde GitHub.
-- `docs/DEPLOYMENT.md`: pasos completos de Google Cloud y GitHub.
+Su propósito es convertir registros sencillos de ingresos y gastos en una visión clara de lo disponible, los compromisos pendientes y las decisiones que conviene revisar. Utiliza un lenguaje cercano y práctico que no exige conocimientos contables para comenzar.
 
-## Ejecutar localmente
+## Objetivo
 
-Requisitos:
+Ayudar a cada persona a cuidar el dinero que obtiene por su trabajo, reconocer dónde se utiliza y tomar decisiones con mayor confianza.
 
-- Node.js 22 o superior
-- Navegador moderno
+RECU está pensado para personas que trabajan de manera independiente, administran un pequeño negocio o necesitan organizar ingresos, gastos, deudas y metas sin sistemas financieros complejos.
 
-```bash
-npm run build
-npm start
-```
+## A quién acompaña
 
-Abre `http://127.0.0.1:8080`.
+- Personas que reciben ingresos irregulares.
+- Trabajadores independientes y comerciantes.
+- Pequeños negocios que necesitan separar sus operaciones de sus finanzas personales.
+- Usuarios que prefieren explicar sus movimientos con lenguaje cotidiano.
+- Personas que requieren información organizada en formatos simples y visuales.
+- Comunidades que necesitan apoyos adaptados a sus formas locales de trabajo y comunicación.
 
-Para usar otro puerto:
+## Qué puede hacer
 
-```bash
-PORT=8090 npm start
-```
+- Separar claramente el dinero personal del dinero del negocio.
+- Registrar ingresos, gastos, cobros, préstamos, aportaciones y retiros.
+- Presentar el dinero disponible sin confundirlo con ventas o utilidad.
+- Organizar compromisos de pago, deudas y cobros pendientes.
+- Acompañar presupuestos y metas económicas.
+- Consultar movimientos diarios y reportes de distintos periodos.
+- Comparar entradas y salidas de efectivo.
+- Revisar el costo de una compra financiada mediante una simulación educativa.
+- Permitir que el usuario registre movimientos por escrito o con voz.
+- Mostrar datos de demostración separados de los registros personales.
 
-## Configurar OpenAI
+## Diferencias económicas importantes
 
-Copia la plantilla:
+RECU evita presentar como equivalentes conceptos que no tienen el mismo significado:
 
-```bash
-cp .env.example .env
-```
+- Una venta no siempre representa utilidad.
+- Un préstamo recibido no es un ingreso económico libre.
+- Una transferencia entre espacios no crea un ingreso ni un gasto consolidado.
+- Un compromiso pendiente no modifica el saldo real hasta que exista un movimiento registrado.
+- La constancia en la revisión no reemplaza el bienestar financiero.
 
-Configura:
+Esta diferencia ayuda a tomar decisiones basadas en información registrada y no en suposiciones.
 
-```env
-OPENAI_API_KEY=tu_clave_real
-OPENAI_MODEL=gpt-4o-mini
-PORT=8080
-HOST=127.0.0.1
-```
+## Áreas principales
 
-Nunca publiques `.env`, la clave o capturas que la muestren. La clave existe únicamente en el servidor. `OPENAI_MODEL` debe corresponder a un modelo disponible para tu cuenta.
+### Mi dinero
 
-El backend usa `POST /api/agent` y la Responses API de OpenAI con `store:false`. Esto solicita no almacenar la respuesta desde este parámetro, pero no garantiza eliminación absoluta ni privacidad ante todos los sistemas intermedios.
+Permite comprender la situación personal, registrar movimientos y revisar cuánto efectivo está disponible.
 
-## Endpoints
+### Mi negocio
 
-- `GET /api/health`: estado del servicio sin secretos.
-- `POST /api/agent`: clasificación, orientación, revisión y explicación de crédito.
+Permite separar las operaciones del negocio de las finanzas personales y observar ventas, gastos y compromisos sin mezclarlos.
 
-Ejemplo sin clave:
+### Mi bitácora
 
-```bash
-curl http://127.0.0.1:8080/api/health
-curl -X POST http://127.0.0.1:8080/api/agent \
-  -H 'Content-Type: application/json' \
-  -d '{"intent":"advice","message":"¿Cómo reviso mis gastos?","context":{"mode":"personal","summary":{"count":0},"patterns":[]},"data":null}'
-```
+Permite consultar qué ocurrió en cada día, encontrar movimientos y revisar si una jornada fue revisada o marcada como descanso.
 
-## Datos y privacidad
+### Mis compromisos
 
-Los datos financieros del usuario se conservan en `localStorage` del navegador:
+Permite organizar pagos, deudas y cobros con sus fechas, sin mostrarlos como pagos efectuados antes de que exista el registro correspondiente.
 
-- `recu-mvp-v1`: datos reales locales.
-- `recu-mvp-demo-v1`: datos ficticios separados.
+### Mis metas
 
-LocalStorage no cifra datos ni reemplaza autenticación. Las consultas remotas deben activarse explícitamente desde Ajustes y reciben únicamente resúmenes minimizados. No se envían nombres ni preferencias lingüísticas al agente.
+Permite establecer objetivos y presupuestos propios, sin imponer reglas universales que no correspondan a cada realidad.
 
-## Accesibilidad e idiomas
+### Mi guía
 
-RECU conserva modo sencillo, texto grande, contraste, movimiento reducido, tema oscuro, navegación por teclado, texto a voz, dictado opcional y mensajes visibles de estado.
+Ofrece orientación basada en los datos disponibles y distingue hechos, explicaciones y recomendaciones.
 
-Estas funciones no sustituyen una validación formal con tecnologías asistivas ni usuarios reales. El idioma indígena no puede anunciarse como soportado hasta contar con traducción validada por hablantes de la comunidad correspondiente. No se usa el texto original del usuario para inferir una lengua automáticamente.
+## Experiencia inclusiva
 
-## Pruebas
+RECU busca ser accesible e intuitiva mediante:
 
-```bash
-npm test
-npm run check
-```
+- Modo sencillo con menos información a la vez.
+- Texto ampliable.
+- Mayor contraste.
+- Movimiento reducido.
+- Tema oscuro.
+- Navegación por teclado.
+- Indicadores con texto e iconos, no solo color.
+- Escritura editable después del dictado por voz.
+- Mensajes visibles sobre permisos y errores.
+- Lenguaje cotidiano adaptable a personas con diferente experiencia financiera.
 
-## Subir a GitHub
+El soporte completo con tecnologías asistivas y usuarios reales requiere pruebas adicionales. El español es la interfaz actual y las traducciones indígenas deben validarse con hablantes de cada comunidad antes de anunciarse como soporte.
 
-```bash
-git init
-git add .
-git commit -m "RECU MVP"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-git push -u origin main
-```
+## Uso responsable
 
-Antes del primer push verifica:
+RECU organiza y explica información económica, pero no ejecuta pagos, conecta bancos ni realiza operaciones financieras reales.
 
-```bash
-git status
-git check-ignore .env
-```
+Los movimientos interpretados por texto o voz deben ser revisados y confirmados por el usuario antes de guardarse. Las recomendaciones no sustituyen asesoría contable, fiscal, bancaria o profesional.
 
-`.env` debe aparecer ignorado y no debe existir en el historial.
+## Situación actual
 
-## Desplegar a Google Cloud
+RECU cuenta con una experiencia funcional para registrar movimientos, cambiar entre espacios personales y de negocio, consultar reportes, gestionar compromisos y metas, revisar el jardín económico y simular una compra financiada.
 
-La ruta preparada es Google Cloud Run + GitHub Actions.
+El proyecto mantiene separados los datos reales locales y los datos ficticios de demostración.
 
-1. Crea el proyecto y habilita Cloud Run, Secret Manager y Artifact Registry.
-2. Configura Workload Identity Federation.
-3. Agrega a GitHub los secrets y variables de la sección siguiente.
-4. Sube `main` o ejecuta el workflow manualmente.
+## Próximos pasos
 
-Los detalles exactos están en [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+La evolución de RECU puede incluir, de forma validada y accesible:
 
-## Secrets de GitHub
+- Integración responsable de orientación por inteligencia artificial.
+- Despliegue público seguro.
+- Conexión futura con cuentas bancarias.
+- Lectura asistida de comprobantes.
+- Traducción validada a lenguas indígenas.
+- Funciones de accesibilidad probadas con usuarios reales.
+- Sincronización entre dispositivos con autenticación y protección adecuada.
 
-**Secrets**
-
-- `GCP_PROJECT_ID`
-- `GCP_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_SERVICE_ACCOUNT`
-
-**Variables**
-
-- `GCP_REGION`
-- `CLOUD_RUN_SERVICE`
-- `OPENAI_MODEL`
-- `OPENAI_API_KEY_SECRET`
-
-La API key se lee desde Secret Manager, no desde variables públicas de GitHub.
-
-## Estado externo
-
-La integración real con OpenAI solo queda verificada después de una consulta exitosa con clave y modelo disponibles. Sin configuración, el backend responde `SERVICE_NOT_CONFIGURED` y el frontend puede usar claramente el motor local como fallback. El despliegue cloud requiere cuenta, facturación si aplica, permisos y configuración de secretos externos.
-# RECU-DESKHAKTHON

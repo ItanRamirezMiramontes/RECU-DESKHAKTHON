@@ -1,0 +1,15 @@
+{
+  "name": "recu-mvp",
+  "version": "1.1.0",
+  "private": true,
+  "description": "RECU mobile-first MVP with native Node.js server",
+  "scripts": {
+    "build": "node scripts/sync-public.cjs",
+    "start": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "npm run build && node --check server.cjs && node --check tests/server.test.cjs && node --check tests/agent.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
