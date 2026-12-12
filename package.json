@@ -6,6 +6,8 @@
   "scripts": {
     "build": "node scripts/sync-public.cjs",
     "start": "node server.cjs",
+    "deploy:appengine": "gcloud app deploy app.yaml --quiet",
+    "deploy:cloudrun": "gcloud run deploy recu --source . --region us-central1 --platform managed --allow-unauthenticated --port 8080",
     "test": "node --test tests/*.test.cjs",
     "check": "npm run build && node --check server.cjs && node --check tests/server.test.cjs && node --check tests/agent.test.cjs"
   },

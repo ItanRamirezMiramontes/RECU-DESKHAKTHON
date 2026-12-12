@@ -1,0 +1,24 @@
+steps:
+  - name: node:22-alpine
+    args: ['npm', 'test']
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - $_SERVICE_NAME
+      - --source=.
+      - --region=$_REGION
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+      - --memory=512Mi
+      - --timeout=300
+
+substitutions:
+  _SERVICE_NAME: recu
+  _REGION: us-central1
+
+options:
+  logging: CLOUD_LOGGING_ONLY
